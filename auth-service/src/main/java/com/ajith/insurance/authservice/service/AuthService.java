@@ -1,17 +1,25 @@
 package com.ajith.insurance.authservice.service;
 
+import com.ajith.insurance.authservice.dto.LoginRequest;
 import com.ajith.insurance.authservice.dto.RegisterRequest;
 import com.ajith.insurance.authservice.entity.User;
 import com.ajith.insurance.authservice.repository.UserRepository;
+import jakarta.validation.Valid;
+import org.aspectj.apache.bcel.classfile.annotation.RuntimeTypeAnnos;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public void register(RegisterRequest registerRequest){
@@ -19,9 +27,26 @@ public class AuthService {
         User user = new User();
         user.setEmail(registerRequest.getEmail());
         user.setName(registerRequest.getName());
-        user.setPassword(registerRequest.getPassword());
+        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
+
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
 
         userRepository.save(user);
 
+    }
+
+    public String login(LoginRequest loginRequest) {
+        Optional<User> optionalUser = userRepository.findByEmail(loginRequest.getEmail());
+        if (optionalUser.isEmpty())
+            throw new RuntimeException("User not found");
+        User user = optionalUser.get();
+
+        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())){
+            throw new RuntimeException("Wrong password");
+        }
+
+        return "login success";
     }
 }
