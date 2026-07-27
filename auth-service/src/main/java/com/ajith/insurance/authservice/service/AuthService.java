@@ -16,10 +16,12 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JWTService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public void register(RegisterRequest registerRequest){
@@ -47,6 +49,6 @@ public class AuthService {
             throw new RuntimeException("Wrong password");
         }
 
-        return "login success";
+        return jwtService.generateToken(loginRequest.getEmail());
     }
 }
