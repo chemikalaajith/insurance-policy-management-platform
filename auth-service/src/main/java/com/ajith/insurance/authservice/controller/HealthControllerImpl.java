@@ -4,10 +4,13 @@ import com.ajith.insurance.authservice.dto.LoginRequest;
 import com.ajith.insurance.authservice.dto.RegisterRequest;
 import com.ajith.insurance.authservice.service.AuthService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@Slf4j
 public class HealthControllerImpl implements HealthContoller {
 
     private final AuthService authService;
@@ -33,5 +36,12 @@ public class HealthControllerImpl implements HealthContoller {
     @PostMapping("/login")
     public String login(@Valid @RequestBody LoginRequest loginRequest) {
         return authService.login(loginRequest);
+    }
+
+    @Override
+    @PostMapping("/profile")
+    public String profile(Authentication authentication) {
+        log.info("entered profile api");
+        return "Welcome " + authentication.getName();
     }
 }
